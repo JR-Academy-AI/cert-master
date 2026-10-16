@@ -307,6 +307,7 @@ CSS Var：`--cm-space-1` ~ `--cm-space-16`（数字 = px / 4）。
 
 | 名称 | 文件 | 用途 |
 |------|------|------|
+| English horizontal | `assets/logo/horizontal-en.png` | 独立备考 Web 英文模式；直接组合原文件中的企鹅与 CERT MASTER 字样，无中文、无模型重绘 |
 | Horizontal | `assets/logo/horizontal.png` | 官网 header / 邮件签名 / 横向窄区域 / 小 banner |
 | Compact | `assets/logo/compact.png` | 海报 / PPT 封面 / App 启动屏 |
 | Avatar | `assets/logo/avatar.png` | App 图标位 / 头像 / 收藏卡 |
