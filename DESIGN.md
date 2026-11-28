@@ -20,7 +20,7 @@
 3. [Mascot 系统](#3-mascot-系统)
 4. [Color 系统](#4-color-系统)
 5. [Typography 系统](#5-typography-系统)
-6. [Spacing · Radius · Shadow](#6-spacing--radius--shadow)
+6. [Spacing · Radius · Shadow · Depth](#6-spacing--radius--shadow)
 7. [Logo & Banner](#7-logo--banner)
 8. [组件规范](#8-组件规范)
 9. [Voice & Tone](#9-voice--tone)
@@ -298,6 +298,44 @@ CSS Var：`--cm-space-1` ~ `--cm-space-16`（数字 = px / 4）。
 | **glow-yellow** | `0 8px 20px rgba(255,197,42,0.35)` | Primary CTA 默认发光 |
 | glow-mint | `0 8px 20px rgba(46,204,178,0.30)` | 通过 / 完成发光 |
 | glow-sky | `0 8px 20px rgba(90,167,255,0.30)` | AI 提示发光 |
+
+### 6.4 Depth — 立体层次（App 3D 显示效果，2026-11-28）
+
+单层阴影只能让元素“有影子”，立体感来自**两层阴影 + 受光面**：一层贴地的接触阴影，加一层大而淡的环境阴影；彩色表面再加顶部高光和内描边。App 实现见 `apps/cert-mobile/src/constants/theme.ts`（`depth` / `toneDepth`）与 `src/components/depth/`。
+
+| Token | 值 | 用途 |
+|-------|-----|------|
+| `depth.card` | `0 1px 2px rgba(17,24,39,.06), 0 10px 24px -8px rgba(17,24,39,.14)` | 白卡默认 |
+| `depth.raised` | `0 2px 4px rgba(17,24,39,.06), 0 18px 36px -12px rgba(17,24,39,.22)` | 浮起徽章 / 浮层 |
+| `depth.dock` | `0 -1px 0 rgba(17,24,39,.04), 0 -10px 30px -12px rgba(17,24,39,.18)` | 底部 Tab 栏（代替 1px 分割线，顶部 24px 圆角） |
+| `depth.rim` | `inset 0 -3px 0 rgba(17,24,39,.12), inset 0 1px 0 rgba(255,255,255,.65)` | 彩色表面内描边：底边压暗、顶边打亮 |
+
+**品牌色三段渐变**（受光面 light → 本色 base → 背光面 deep，base 永远是 §4.1 的值，light / deep 只是同一颜色的明暗面，不算新颜色）：
+
+| Tone | light | base | deep |
+|------|-------|------|------|
+| yellow | `#FFE08A` | `#FFC52A` | `#F2A900` |
+| flame | `#FFA582` | `#FF7A45` | `#EC5A22` |
+| mint | `#6EE3CF` | `#2ECCB2` | `#17A890` |
+| sky | `#92C5FF` | `#5AA7FF` | `#3683E6` |
+| taro | `#C6B3FD` | `#A78BFA` | `#7C3AED` |
+
+**组件**
+
+- **GlossyIcon**：功能入口图标 = 渐变 squircle（圆角 = 边长 × 0.32）+ 上半高光 + `depth.rim` + 同色光晕。黄色上用墨色图标，其余用白色图标。列表里密集出现时关掉光晕（`flat`）。
+- **GlossSurface**：hero 卡 / banner 的品牌色底 = 三段渐变 + 右上角两枚 18% 白色光斑 + 顶部高光带 + `depth.rim`。
+- **HeroMascot3D**：3D 企鹅主视觉 = 背后白色径向光晕 + 脚下椭圆落地阴影；企鹅可以探出卡片上沿。入场按 §10.3（fade + 0.95→1），不循环动（§3.6）。有 3D 企鹅的屏，标题栏不再放第二只企鹅。
+- **ProgressRing3D**：进度环中心是凸起的白色表盘，进场从 0 扫到当前值（900ms，standard easing）。
+- **StripedProgressBar**：§8.7 斜条纹进度条的实体版——内凹轨道 + 填充段顶部高光；黄色 hero 卡上用 `ink` 变体。
+- **Pressable3D**：可点卡片按下时朝手指方向倾斜（大卡 4°、小卡 7–10°）并缩到 0.97，松手 spring 回弹。
+- **Reveal**：首屏区块按顺序淡入上浮，间隔 60ms，只播一次。
+
+**红线**
+
+- ❌ 一屏光晕（彩色投影）不超过 2 处主角：hero 卡 + 一组功能图标；数据格、列表图标用 `flat`。
+- ❌ 不给正文、表单、题目选项加倾斜——3D 只用于“可以点进去的卡片”和主视觉。
+- ❌ 不用自造颜色做渐变，只用上表三段值。
+- ✅ 所有倾斜 / 循环动效跟随系统「减弱动态效果」：开启时只保留缩放，条纹静止。
 
 ---
 
